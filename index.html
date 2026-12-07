@@ -388,7 +388,7 @@
                 <label for="version-en">英文版</label>
               </div>
             </div>
-            <div class="version-hint" id="version-hint">导出表头使用中文，共 54 个字段（对应「媒资按CP导出」）</div>
+            <div class="version-hint" id="version-hint">导出表头使用中文，共 55 个字段（对应「媒资按CP导出」）</div>
           </div>
         </div>
       </div>
@@ -444,7 +444,7 @@
               <div class="checkbox-all-row">
                 <input type="checkbox" id="chk-all" onchange="toggleAll(this)">
                 <label for="chk-all">全选</label>
-                <span class="field-count" id="field-count">已选 8 / 54</span>
+                <span class="field-count" id="field-count">已选 8 / 55</span>
               </div>
               <div class="checkbox-grid" id="field-grid" role="group" aria-label="自定义导出字段">
                 <!-- Fields injected by JS -->
@@ -476,7 +476,8 @@
   ];
 
   // ============================================================
-  // 导出表头字段：共 54 项，按 Excel 列顺序一一对应
+  // 导出表头字段：共 55 项。前 54 项按 Excel 列顺序一一对应；
+  // 末尾「标准标签 / Standard Tag」为业务新增勾选字段，不在原 Excel 表中。
   //   [0] 中文版 ← 媒资按CP导出-20261112-163523.xlsx
   //   [1] 英文版 ← by_cp_export-20261112-163530.xlsx
   // 注意：中英文表头并非逐字直译（例：「入库年龄分级」对应 Classification、
@@ -536,7 +537,8 @@
     ['审核结果', 'Review Result'],
     ['地区风险标签', 'Regional Risk Tag'],
     ['标准标签打标状态', 'Standard Tag Status'],
-    ['部署状态', 'Deployment Status']
+    ['部署状态', 'Deployment Status'],
+    ['标准标签', 'Standard Tag']
   ];
 
   // 当前导出版本：zh = 中文版，en = 英文版
@@ -590,13 +592,13 @@
     updateAllCheck();
   }
 
-  // 切换导出版本：中文版 / 英文版，字段按 Excel 列顺序一一映射
+  // 切换导出版本：中文版 / 英文版，字段按列索引一一映射并保留已勾选状态
   function switchVersion(ver) {
     if (ver === currentVersion) return;
     currentVersion = ver;
     document.getElementById('version-hint').textContent = ver === 'zh'
-      ? '导出表头使用中文，共 54 个字段（对应「媒资按CP导出」）'
-      : '导出表头使用英文，共 54 个字段（对应「by_cp_export」）';
+      ? '导出表头使用中文，共 55 个字段（对应「媒资按CP导出」）'
+      : '导出表头使用英文，共 55 个字段（对应「by_cp_export」）';
     renderFields(true);
   }
 
