@@ -97,7 +97,7 @@
   /* Modal Overlay */
   .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
   .modal-overlay.hidden { display: none; }
-  .modal { background: #fff; border-radius: 8px; width: 680px; max-height: 88vh; overflow: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.16); }
+  .modal { background: #fff; border-radius: 8px; width: 880px; max-width: calc(100vw - 48px); max-height: 88vh; overflow: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.16); }
   .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 12px; border-bottom: 1px solid #f0f2f5; }
   .modal-title { font-size: 15px; font-weight: 500; color: #1a1a1a; }
   .modal-close { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #999; font-size: 18px; border-radius: 4px; border: none; background: none; }
@@ -150,6 +150,23 @@
   .checkbox-item label { font-size: 12px; color: #333; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .checkbox-all-row input[type=checkbox] { width: 14px; height: 14px; cursor: pointer; accent-color: #3b7bff; }
   .checkbox-all-row label { font-size: 13px; color: #333; cursor: pointer; font-weight: 500; }
+
+  /* Standard tag download option (独立分区，与媒资信息分开) */
+  .tag-block { border: 1px solid #eaecf0; border-radius: 6px; padding: 12px 14px; background: #fafbfc; }
+  .tag-toggle { margin-bottom: 2px; }
+  .tag-toggle label { font-size: 13px; font-weight: 500; }
+  .tag-hint { font-size: 11px; color: #999; margin: 4px 0 0 19px; line-height: 1.6; }
+  .tag-columns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e4e7ed; }
+  .tag-chip { font-size: 11px; color: #5a6474; background: #fff; border: 1px solid #e4e7ed; border-radius: 3px; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag-chip .tag-idx { color: #3b7bff; margin-right: 4px; font-weight: 500; }
+
+  /* 两栏：媒资信息（左）/ 标准标签单独一列（右） */
+  .export-columns { display: grid; grid-template-columns: minmax(0, 1fr) 216px; gap: 16px; align-items: start; }
+  .export-col-side { border-left: 1px solid #eaecf0; padding-left: 16px; }
+  .export-col-side .form-row { display: block; }
+  .export-col-side .form-label { display: block; min-width: 0; padding-top: 0; margin-bottom: 8px; }
+  .export-col-side .tag-block { padding: 10px; }
+  .export-col-side .tag-columns { grid-template-columns: 1fr; gap: 5px; }
 
   /* Info sub-section divider */
   .sub-section { margin-bottom: 12px; }
@@ -434,20 +451,46 @@
 
       <hr class="divider">
 
-      <!-- Section: 媒资信息 -->
-      <div class="sub-section">
-        <div class="section-title">媒资信息</div>
-        <div class="form-row" style="align-items:flex-start;">
-          <span class="form-label required" style="padding-top:8px;">媒资信息：</span>
-          <div class="form-control">
-            <div class="checkbox-block">
-              <div class="checkbox-all-row">
-                <input type="checkbox" id="chk-all" onchange="toggleAll(this)">
-                <label for="chk-all">全选</label>
-                <span class="field-count" id="field-count">已选 8 / 54</span>
+      <div class="export-columns">
+        <!-- 左栏：媒资信息 -->
+        <div class="export-col-main">
+          <div class="sub-section">
+            <div class="section-title">媒资信息</div>
+            <div class="form-row" style="align-items:flex-start;">
+              <span class="form-label required" style="padding-top:8px;">媒资信息：</span>
+              <div class="form-control">
+                <div class="checkbox-block">
+                  <div class="checkbox-all-row">
+                    <input type="checkbox" id="chk-all" onchange="toggleAll(this)">
+                    <label for="chk-all">全选</label>
+                    <span class="field-count" id="field-count">已选 8 / 54</span>
+                  </div>
+                  <div class="checkbox-grid" id="field-grid" role="group" aria-label="自定义导出字段">
+                    <!-- Fields injected by JS -->
+                  </div>
+                </div>
               </div>
-              <div class="checkbox-grid" id="field-grid" role="group" aria-label="自定义导出字段">
-                <!-- Fields injected by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 右栏：标准标签下载选项单独一列，与媒资信息分开展示 -->
+        <div class="export-col-side">
+          <div class="sub-section">
+            <div class="section-title">标准标签</div>
+            <div class="form-row" style="margin-bottom:0;">
+              <span class="form-label">下载选项：</span>
+              <div class="form-control">
+                <div class="tag-block">
+                  <div class="checkbox-item tag-toggle">
+                    <input type="checkbox" id="chk-standard-tag" onchange="updateTagHint()">
+                    <label for="chk-standard-tag">导出独立报表</label>
+                  </div>
+                  <div class="tag-hint" id="tag-hint">按「一级至三级标签」模板生成单独一张表，共 11 列，与媒资信息报表互不混合</div>
+                  <div class="tag-columns" id="tag-columns" role="group" aria-label="标准标签导出表头">
+                    <!-- 表头字段由 JS 按模板注入 -->
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -714,18 +757,37 @@
         xmlEscape(value) + '</t></is></c>').join('');
       return '<row r="' + (ri + 1) + '">' + cells + '</row>';
     }).join('');
+    // 每列都给出宽度，兼容 11 列的标准标签表头
+    const cols = [];
+    for (let i = 1; i <= maxCol; i++) {
+      const width = i === 2 ? 36 : (i === 3 ? 24 : 18);
+      cols.push('<col min="' + i + '" max="' + i + '" width="' + width + '" customWidth="1"/>');
+    }
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
       + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       + '<dimension ref="A1:' + colName(maxCol) + rows.length + '"/>'
       + '<sheetViews><sheetView workbookViewId="0"/></sheetViews>'
       + '<sheetFormatPr defaultRowHeight="15"/>'
-      + '<cols><col min="1" max="1" width="16" customWidth="1"/>'
-      + '<col min="2" max="2" width="36" customWidth="1"/></cols>'
+      + '<cols>' + cols.join('') + '</cols>'
       + '<sheetData>' + body + '</sheetData></worksheet>';
   }
 
-  function buildXlsx(rows) {
+  // sheets: [{ name: '媒资信息', rows: [[...], ...] }, ...] —— 一个工作簿内可含多张独立表
+  function buildXlsx(sheets) {
     const enc = new TextEncoder();
+    const overrides = sheets.map(function (s, i) {
+      return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml"'
+        + ' ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>';
+    }).join('');
+    const sheetTags = sheets.map(function (s, i) {
+      return '<sheet name="' + xmlEscape(s.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>';
+    }).join('');
+    const sheetRels = sheets.map(function (s, i) {
+      return '<Relationship Id="rId' + (i + 1) + '"'
+        + ' Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"'
+        + ' Target="worksheets/sheet' + (i + 1) + '.xml"/>';
+    }).join('');
+    const stylesRid = 'rId' + (sheets.length + 1);
     const parts = [
       ['[Content_Types].xml',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -733,7 +795,7 @@
         + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
         + '<Default Extension="xml" ContentType="application/xml"/>'
         + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
-        + '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        + overrides
         + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
         + '</Types>'],
       ['_rels/.rels',
@@ -745,12 +807,12 @@
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         + '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
         + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        + '<sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+        + '<sheets>' + sheetTags + '</sheets></workbook>'],
       ['xl/_rels/workbook.xml.rels',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
-        + '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+        + sheetRels
+        + '<Relationship Id="' + stylesRid + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
         + '</Relationships>'],
       ['xl/styles.xml',
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -761,9 +823,10 @@
         + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
         + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
         + '<cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>'
-        + '</styleSheet>'],
-      ['xl/worksheets/sheet1.xml', sheetXml(rows)]
-    ];
+        + '</styleSheet>']
+    ].concat(sheets.map(function (s, i) {
+      return ['xl/worksheets/sheet' + (i + 1) + '.xml', sheetXml(s.rows)];
+    }));
 
     const local = [], central = [];
     const u16 = (arr, v) => arr.push(v & 0xFF, (v >>> 8) & 0xFF);
@@ -811,7 +874,7 @@
 
   function downloadTemplate() {
     // 模板表头：第一列 Level，第二列 ID
-    const bytes = buildXlsx([['Level', 'ID']]);
+    const bytes = buildXlsx([{ name: 'Sheet1', rows: [['Level', 'ID']] }]);
     const blob = new Blob([bytes], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
@@ -832,21 +895,106 @@
     setTimeout(() => rows.forEach(r => { r.style.opacity = '1'; }), 400);
   }
 
+  // 标准标签独立报表表头：严格按「标准标签导出模板.xlsx」A1:K1，共 11 列
+  const standardTagFields = [
+    '媒资序号', '媒资ID', '媒资名称', '一级标签', '二级标签', '三级标签',
+    '一级标签（英文）', '二级标签（英文）', '三级标签（英文）', '三级标签ID', '标签状态'
+  ];
+  const STANDARD_TAG_SHEET = '一级至三级标签';
+
+  function renderTagColumns() {
+    const box = document.getElementById('tag-columns');
+    if (!box) return;
+    box.innerHTML = standardTagFields.map(function (f, i) {
+      return '<span class="tag-chip" title="' + f + '"><span class="tag-idx">'
+        + (i + 1) + '</span>' + f + '</span>';
+    }).join('');
+  }
+
+  function updateTagHint() {
+    const on = document.getElementById('chk-standard-tag').checked;
+    const hint = document.getElementById('tag-hint');
+    if (!hint) return;
+    hint.textContent = on
+      ? '已启用：导出文件含「媒资信息」与「' + STANDARD_TAG_SHEET + '」2 张独立表，表头互不混合'
+      : '按「' + STANDARD_TAG_SHEET + '」模板生成单独一张表，共 11 列，与媒资信息报表互不混合';
+  }
+
+  // 原型示意数据：仅用于让导出的 xlsx 可直接打开查看格式
+  const sampleValueMap = {
+    '媒资ID': function (r) { return r.id; }, 'Media ID': function (r) { return r.id; },
+    '媒资标题': function (r) { return r.title; }, 'Media Title': function (r) { return r.title; },
+    '内容商名称': function (r) { return r.cp; }, 'Content Provider Name': function (r) { return r.cp; },
+    '可用国家': function (r) { return r.country; }, 'Available Regions': function (r) { return r.country; },
+    '媒资状态': function (r) { return r.status; }, 'Online Status': function (r) { return r.status; },
+    '付费状态': function () { return '免费'; }, 'Paid Status': function () { return 'Free'; },
+    '语言': function () { return '英语'; }, 'Video Language': function () { return 'English'; },
+    '类型': function () { return '电影'; }, 'Genre': function () { return 'Movie'; }
+  };
+
+  function mediaInfoSampleRows(fields) {
+    return tableData.slice(0, 2).map(function (r) {
+      return fields.map(function (f) { return sampleValueMap[f] ? sampleValueMap[f](r) : ''; });
+    });
+  }
+
+  // 标准标签为「一媒资多行标签」粒度，每媒资给 2 行示意标签
+  function standardTagSampleRows() {
+    const tagPairs = [
+      ['类型', '类型', '惊悚', 'Genre', 'Genre Type', 'Thriller', '6a69dee4fb7906622222f398', '有效'],
+      ['类型', '类型', '西部', 'Genre', 'Genre Type', 'Western', '6a6a0f50fb7906622222f3d9', '有效']
+    ];
+    const rows = [];
+    tableData.slice(0, 2).forEach(function (r, i) {
+      const id = String(r.id).replace(/^VideoID:/, '');
+      tagPairs.forEach(function (t) { rows.push([String(i + 1), id, r.title].concat(t)); });
+    });
+    return rows;
+  }
+
   function doExport() {
     const checkedFields = [];
-    document.querySelectorAll('#field-grid input[type=checkbox]:checked').forEach(cb => {
+    document.querySelectorAll('#field-grid input[type=checkbox]:checked').forEach(function (cb) {
       const label = cb.parentElement.querySelector('label');
       if (label) checkedFields.push(label.textContent);
     });
-    if (checkedFields.length === 0) {
-      alert('请至少选择一个媒资信息字段');
+    const includeTag = document.getElementById('chk-standard-tag').checked;
+    if (checkedFields.length === 0 && !includeTag) {
+      alert('请至少选择一个媒资信息字段，或勾选「标准标签」下载选项');
       return;
     }
     const isZh = currentVersion === 'zh';
+    const sheets = [];
+    if (checkedFields.length > 0) {
+      sheets.push({
+        name: isZh ? '媒资信息' : 'Media Info',
+        rows: [checkedFields].concat(mediaInfoSampleRows(checkedFields))
+      });
+    }
+    if (includeTag) {
+      sheets.push({
+        name: STANDARD_TAG_SHEET,
+        rows: [standardTagFields].concat(standardTagSampleRows())
+      });
+    }
+    const fileName = isZh ? '媒资按CP导出.xlsx' : 'by_cp_export.xlsx';
+    const bytes = buildXlsx(sheets);
+    const blob = new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     alert('导出成功！\n导出版本：' + (isZh ? '中文版' : '英文版')
-      + '\n导出文件：' + (isZh ? '媒资按CP导出.xlsx' : 'by_cp_export.xlsx')
-      + '\n已选字段（' + checkedFields.length + ' / ' + mediaFields.length + '）：'
-      + checkedFields.join('、') + '\n文件正在生成，请稍候...');
+      + '\n导出文件：' + fileName
+      + '\n包含 ' + sheets.length + ' 张独立表：' + sheets.map(function (s) { return s.name; }).join('、')
+      + (checkedFields.length > 0 ? '\n媒资信息表头（' + checkedFields.length + ' / ' + mediaFields.length + '）：' + checkedFields.join('、') : '')
+      + (includeTag ? '\n标准标签表头：' + standardTagFields.join('、') : ''));
     closeExportModal();
   }
 
@@ -858,6 +1006,8 @@
   // Init
   renderTable();
   renderFields();
+  renderTagColumns();
+  updateTagHint();
 </script>
 </body>
 </html>
